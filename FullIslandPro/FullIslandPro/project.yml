@@ -13,6 +13,11 @@ targets:
     platform: iOS
     sources:
       - path: Sources
+      - path: ../../IslandLayoutEngine.swift
+      - path: ../../RestoreManager.swift
+      - path: ../../SafeConfigWriter.swift
+      - path: ../../SystemAccessCore.swift
+      - path: ../../SystemFileInspector.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.fullisland.pro
