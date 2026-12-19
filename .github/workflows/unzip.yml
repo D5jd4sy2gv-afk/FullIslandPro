@@ -21,11 +21,15 @@ jobs:
       - name: 安装解压工具
         run: sudo apt-get update && sudo apt-get install -y unzip rsync
 
-      - name: 自动解压 ZIP
+      - name: 检查并解压 ZIP
         run: |
+          test -f FullIslandPro-starter.zip
           mkdir -p extracted
           unzip -q -o FullIslandPro-starter.zip -d extracted
-          rsync -a extracted/FullIslandPro/ ./
+
+      - name: 同步普通源码
+        run: |
+          rsync -a --exclude='.github/workflows/ios-build.yml' extracted/ ./
           rm -rf extracted
 
       - name: 自动提交解压后的源码
