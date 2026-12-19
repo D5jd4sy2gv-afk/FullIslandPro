@@ -1,0 +1,61 @@
+
+name: Full Island Pro iOS Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'FullIslandPro/FullIslandPro/**'
+      - '.github/workflows/ios-build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.4.app
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: FullIslandPro/FullIslandPro
+        run: xcodegen generate
+
+      - name: Build unsigned iOS app
+        working-directory: FullIslandPro/FullIslandPro
+        run: |
+          xcodebuild \
+            -project FullIslandPro.xcodeproj \
+            -scheme FullIslandPro \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/FullIslandPro.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            archive
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/FullIslandPro.xcarchive/Products/Applications/FullIslandPro.app" \
+            "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          zip -qr "$GITHUB_WORKSPACE/FullIslandPro-unsigned.ipa" Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: FullIslandPro-unsigned-IPA
+          path: FullIslandPro-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
